@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>محفظة أنور وأبي ($)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.15);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.15);
+      --blue: #3b82f6;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      padding: 16px; max-width: 540px; margin-inline: auto; padding-bottom: 60px;
+    }
+    .header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;
+    }
+    .header h1 { font-size: 1.25rem; margin: 0; font-weight: 800; }
+    .status {
+      font-size: 0.78rem; padding: 4px 10px; border-radius: 99px;
+      background: var(--green-bg); color: var(--green); font-weight: 700;
+    }
+    .status.offline { background: var(--red-bg); color: var(--red); }
+
+    /* اختيار الشخص */
+    .user-switch {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      background: var(--card); padding: 6px; border-radius: 14px; margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+    .user-btn {
+      border: none; padding: 10px; border-radius: 10px; font-size: 1rem; font-weight: 700;
+      cursor: pointer; background: transparent; color: var(--muted); transition: 0.2s;
+    }
+    .user-btn.active { background: var(--blue); color: #fff; }
+
+    /* بطاقة الرصيد */
+    .balance-card {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid var(--border); border-radius: 20px; padding: 20px;
+      text-align: center; margin-bottom: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+    .balance-label { color: var(--muted); font-size: 0.9rem; margin-bottom: 6px; }
+    .balance-amount {
+      font-size: 2.5rem; font-weight: 800; direction: ltr; letter-spacing: 0.5px;
+      color: var(--green);
+    }
+    .balance-amount.negative { color: var(--red); }
+    .stats {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px;
+      padding-top: 14px; border-top: 1px solid var(--border);
+    }
+    .stat-box { background: var(--card); padding: 10px; border-radius: 12px; }
+    .stat-title { font-size: 0.78rem; color: var(--muted); }
+    .stat-val { font-size: 1.1rem; font-weight: 700; direction: ltr; margin-top: 2px; }
+    .stat-in { color: var(--green); }
+    .stat-out { color: var(--red); }
+
+    /* نموذج الإدخال */
+    .form-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 16px; margin-bottom: 18px;
+    }
+    .type-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px;
+    }
+    .tab-btn {
+      padding: 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--muted); font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.withdraw.active { background: var(--red-bg); color: var(--red); border-color: var(--red); }
+    .tab-btn.deposit.active { background: var(--green-bg); color: var(--green); border-color: var(--green); }
+
+    .input-group { margin-bottom: 12px; }
+    .input-group label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+    .input-group input {
+      width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 1rem; outline: none;
+    }
+    .input-group input:focus { border-color: var(--blue); }
+
+    .submit-btn {
+      width: 100%; padding: 13px; border: none; border-radius: 12px;
+      font-size: 1.05rem; font-weight: 800; cursor: pointer; color: #fff;
+      background: var(--red); transition: 0.2s;
+    }
+    .submit-btn.deposit-mode { background: var(--green); }
+    .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* السجل والفلترة */
+    .filters {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px;
+    }
+    .filter-chip {
+      padding: 6px 12px; border-radius: 99px; border: 1px solid var(--border);
+      background: var(--card); color: var(--muted); font-size: 0.82rem;
+      white-space: nowrap; cursor: pointer;
+    }
+    .filter-chip.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    .search-box {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); margin-bottom: 12px; font-size: 0.9rem;
+    }
+
+    .tx-list { display: flex; flex-direction: column; gap: 10px; }
+    .tx-item {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 14px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .tx-info { flex: 1; padding-left: 10px; }
+    .tx-reason { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
+    .tx-meta { font-size: 0.78rem; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      padding: 2px 8px; border-radius: 6px; font-weight: 700; background: var(--card-2); color: #e2e8f0;
+    }
+    .tx-right { text-align: left; }
+    .tx-amount { font-size: 1.15rem; font-weight: 800; direction: ltr; }
+    .tx-amount.in { color: var(--green); }
+    .tx-amount.out { color: var(--red); }
+    .del-btn {
+      background: transparent; border: none; color: var(--muted); font-size: 0.78rem;
+      cursor: pointer; margin-top: 4px; padding: 2px 6px;
+    }
+    .del-btn:hover { color: var(--red); }
+    .empty { text-align: center; color: var(--muted); padding: 30px 10px; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>محفظة أنور وأبي 💵</h1>
+    <span id="connStatus" class="status">جاري الاتصال...</span>
+  </div>
+
+  <!-- اختيار المستخدم -->
+  <div class="user-switch">
+    <button class="user-btn active" id="btnAnwar" onclick="setUser('أنور')">👤 أنور</button>
+    <button class="user-btn" id="btnDad" onclick="setUser('أبي')">👨 أبي</button>
+  </div>
+
+  <!-- الرصيد الإجمالي -->
+  <div class="balance-card">
+    <div class="balance-label">المصاري الإجمالية الموجودة حالياً</div>
+    <div id="totalBalance" class="balance-amount">$0.00</div>
+    <div class="stats">
+      <div class="stat-box">
+        <div class="stat-title">إجمالي الإضافات</div>
+        <div id="totalIn" class="stat-val stat-in">+$0.00</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-title">إجمالي السحوبات</div>
+        <div id="totalOut" class="stat-val stat-out">-$0.00</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- تسجيل عملية جديدة -->
+  <div class="form-card">
+    <div class="type-tabs">
+      <button id="tabWithdraw" class="tab-btn withdraw active" onclick="setMode('out')">➖ تسجيل سحب / صرف</button>
+      <button id="tabDeposit" class="tab-btn deposit" onclick="setMode('in')">➕ إضافة مبلغ</button>
+    </div>
+
+    <div class="input-group">
+      <label id="amountLabel">المبلغ المسحوب بالدولار ($)</label>
+      <input type="number" id="amountInput" step="0.01" min="0.01" placeholder="مثال: 25" inputmode="decimal" />
+    </div>
+
+    <div class="input-group">
+      <label id="reasonLabel">ليش سحبت المبلغ؟ (السبب)</label>
+      <input type="text" id="reasonInput" placeholder="مثال: بنزين سيارة / أغراض للبيت / مصروف..." />
+    </div>
+
+    <button id="submitBtn" class="submit-btn" onclick="addTransaction()">تسجيل السحب الآن</button>
+  </div>
+
+  <!-- الفلاتر والبحث -->
+  <div class="filters">
+    <button class="filter-chip active" onclick="setFilter('all', this)">الكل</button>
+    <button class="filter-chip" onclick="setFilter('out', this)">السحوبات فقط</button>
+    <button class="filter-chip" onclick="setFilter('in', this)">الإضافات فقط</button>
+    <button class="filter-chip" onclick="setFilter('أنور', this)">عمليات أنور</button>
+    <button class="filter-chip" onclick="setFilter('أبي', this)">عمليات أبي</button>
+  </div>
+  <input type="text" id="searchInput" class="search-box" placeholder="🔍 ابحث في أسباب السحب أو الإضافة..." oninput="renderList()" />
+
+  <!-- سجل العمليات -->
+  <div id="txList" class="tx-list">
+    <div class="empty">جاري تحميل السجل...</div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 🔴 ضع رابط Firebase Realtime Database هنا بدون شرطة مائلة في النهاية:
+    const DB_URL = "https://anwar-a28b2-default-rtdb.firebaseio.com";
+    // مثال: "https://anwar-wallet-default-rtdb.firebaseio.com"
+    // ==========================================
+
+    let currentUser = localStorage.getItem('wallet_user') || 'أنور';
+    let currentMode = 'out'; // 'out' للسحب ، 'in' للإضافة
+    let currentFilter = 'all';
+    let transactions = [];
+
+    function init() {
+      setUser(currentUser);
+      fetchData();
+      // تحديث تلقائي كل 3 ثوانٍ لضمان المزامنة الفورية بين الجهازين
+      setInterval(fetchData, 3000);
+    }
+
+    function setUser(name) {
+      currentUser = name;
+      localStorage.setItem('wallet_user', name);
+      document.getElementById('btnAnwar').classList.toggle('active', name === 'أنور');
+      document.getElementById('btnDad').classList.toggle('active', name === 'أبي');
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      const isOut = mode === 'out';
+      document.getElementById('tabWithdraw').classList.toggle('active', isOut);
+      document.getElementById('tabDeposit').classList.toggle('active', !isOut);
+      document.getElementById('amountLabel').textContent = isOut ? 'المبلغ المسحوب بالدولار ($)' : 'المبلغ المضاف بالدولار ($)';
+      document.getElementById('reasonLabel').textContent = isOut ? 'ليش سحبت المبلغ؟ (السبب)' : 'ليش ضفت المبلغ؟ (المصدر / السبب)';
+      document.getElementById('reasonInput').placeholder = isOut ? 'مثال: بنزين / فطور / مستلزمات...' : 'مثال: دفعة شغل / رصيد إضافي / راتب...';
+      const btn = document.getElementById('submitBtn');
+      btn.textContent = isOut ? 'تسجيل السحب الآن' : 'إضافة المبلغ للرصيد';
+      btn.classList.toggle('deposit-mode', !isOut);
+    }
+
+    function setFilter(filter, el) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      renderList();
+    }
+
+    async function fetchData() {
+      const statusEl = document.getElementById('connStatus');
+      if (!DB_URL.startsWith('http')) {
+        statusEl.textContent = 'أضف رابط Firebase';
+        statusEl.classList.add('offline');
+        return;
+      }
+      try {
+        const res = await fetch(`${DB_URL}/transactions.json`);
+        if (!res.ok) throw new Error('Network error');
+        const data = await res.json();
+        transactions = data
+          ? Object.entries(data).map(([id, val]) => ({ id, ...val })).sort((a, b) => b.timestamp - a.timestamp)
+          : [];
+        statusEl.textContent = 'متصل ومزامن ✓';
+        statusEl.classList.remove('offline');
+        renderList();
+      } catch (e) {
+        statusEl.textContent = 'تحقق من الإنترنت';
+        statusEl.classList.add('offline');
+      }
+    }
+
+    async function addTransaction() {
+      const amount = parseFloat(document.getElementById('amountInput').value);
+      const reason = document.getElementById('reasonInput').value.trim();
+
+      if (!amount || amount <= 0) {
+        alert('يرجى إدخال مبلغ صحيح بالدولار');
+        return;
+      }
+      if (!reason) {
+        alert(currentMode === 'out' ? 'يرجى كتابة سبب السحب' : 'يرجى كتابة سبب إضافة المبلغ');
+        return;
+      }
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.textContent = 'جاري الحفظ...';
+
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('ar-SY', { year: 'numeric', month: 'short', day: 'numeric' });
+      const timeStr = now.toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' });
+
+      const newTx = {
+        type: currentMode,
+        amount: amount,
+        reason: reason,
+        user: currentUser,
+        date: `${dateStr} • ${timeStr}`,
+        timestamp: Date.now()
+      };
+
+      try {
+        await fetch(`${DB_URL}/transactions.json`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(newTx)
+        });
+        document.getElementById('amountInput').value = '';
+        document.getElementById('reasonInput').value = '';
+        await fetchData();
+      } catch (e) {
+        alert('حدث خطأ أثناء الحفظ، تأكد من الاتصال بالإنترنت');
+      } finally {
+        btn.disabled = false;
+        setMode(currentMode);
+      }
+    }
+
+    async function deleteTx(id) {
+      if (!confirm('هل أنت متأكد من حذف هذه العملية من السجل؟')) return;
+      try {
+        await fetch(`${DB_URL}/transactions/${id}.json`, { method: 'DELETE' });
+        await fetchData();
+      } catch (e) {
+        alert('تعذر الحذف، تحقق من الاتصال');
+      }
+    }
+
+    function formatUSD(num) {
+      return '$' + num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function renderList() {
+      let totalIn = 0;
+      let totalOut = 0;
+
+      transactions.forEach(tx => {
+        if (tx.type === 'in') totalIn += Number(tx.amount);
+        else totalOut += Number(tx.amount);
+      });
+
+      const balance = totalIn - totalOut;
+      const balEl = document.getElementById('totalBalance');
+      balEl.textContent = (balance < 0 ? '-' : '') + formatUSD(Math.abs(balance));
+      balEl.classList.toggle('negative', balance < 0);
+      document.getElementById('totalIn').textContent = '+' + formatUSD(totalIn);
+      document.getElementById('totalOut').textContent = '-' + formatUSD(totalOut);
+
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filtered = transactions.filter(tx => {
+        const matchFilter =
+          currentFilter === 'all' ||
+          tx.type === currentFilter ||
+          tx.user === currentFilter;
+        const matchSearch = !query || tx.reason.toLowerCase().includes(query) || tx.user.includes(query);
+        return matchFilter && matchSearch;
+      });
+
+      const listEl = document.getElementById('txList');
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="empty">لا توجد عمليات مسجلة حالياً</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(tx => `
+        <div class="tx-item">
+          <div class="tx-info">
+            <div class="tx-reason">${escapeHTML(tx.reason)}</div>
+            <div class="tx-meta">
+              <span class="badge">${tx.user}</span>
+              <span>${tx.date}</span>
+            </div>
+          </div>
+          <div class="tx-right">
+            <div class="tx-amount ${tx.type}">${tx.type === 'in' ? '+' : '-'}${formatUSD(Number(tx.amount))}</div>
+            <button class="del-btn" onclick="deleteTx('${tx.id}')">حذف ✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    init();
+  </script>
+</body>
+</html>
